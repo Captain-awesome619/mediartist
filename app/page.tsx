@@ -227,8 +227,8 @@ const navigate = useRouter()
               </h2>
 
               <p className="mt-7 text-white/65 text-base leading-8 max-w-97.5">
-                Every milestone, every healthy habit, every little win.
-                Let's turn your year into a story worth remembering.
+              Every patient cared for, every challenge overcome, every life touched.  
+Let's turn your year in medicine into a story worth remembering.
               </p>
 
               {/* Floating stats card */}
@@ -281,10 +281,10 @@ const navigate = useRouter()
             {/* Footer */}
 
             <div className="relative z-10 flex items-center justify-between text-xs text-white/40">
-              <p>Made for your health journey.</p>
+              <p>Made for your healthworker journey.</p>
               <div className="flex items-center gap-2">
                 <FiShield />
-                <span>Your health, your story.</span>
+                <span>Your career, your story.</span>
               </div>
             </div>
 
