@@ -583,10 +583,7 @@ Let's turn your year in medicine into a story worth remembering.
 
             {/* Trust footer */}
 
-            <div className="mt-10 pt-6 border-t border-[#EDF1ED] flex justify-center items-center gap-2 text-[10px] text-[#A2ADA5]">
-              <FiShield size={13} />
-              <span>Your information deserves to be protected.</span>
-            </div>
+           
 
           </section>
 
