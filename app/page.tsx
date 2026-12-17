@@ -199,7 +199,7 @@ const navigate = useRouter()
                   MedWrapped<span className="text-[#A8E7C9]">.</span>
                 </h1>
                 <p className="text-[10px] uppercase tracking-[3px] text-white/50 font-semibold">
-                  Your year in health
+                  Your year in healthcare
                 </p>
               </div>
             </div>
@@ -211,7 +211,7 @@ const navigate = useRouter()
               <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2 mb-8">
                 <span className="w-2 h-2 rounded-full bg-[#A8E7C9] animate-pulse" />
                 <span className="text-xs font-medium text-white/80">
-                  Your personal healthworker recap
+                  Your personal healthcare recap
                 </span>
               </div>
 
@@ -281,7 +281,7 @@ Let's turn your year in medicine into a story worth remembering.
             {/* Footer */}
 
             <div className="relative z-10 flex items-center justify-between text-xs text-white/40">
-              <p>Made for your healthworker journey.</p>
+              <p>Made for your healthcare journey.</p>
               <div className="flex items-center gap-2">
                 <FiShield />
                 <span>Your career, your story.</span>
@@ -306,7 +306,7 @@ Let's turn your year in medicine into a story worth remembering.
                   MedWrapped<span className="text-[#299B79]">.</span>
                 </h1>
                 <p className="text-[10px] uppercase tracking-[3px] text-[#8C9A91] font-semibold">
-                  Your year in health
+                  Your year in healthcare
                 </p>
               </div>
             </div>
@@ -334,8 +334,8 @@ Let's turn your year in medicine into a story worth remembering.
 
                 <p className="mt-3 text-sm text-[#89968D] leading-6">
                   {isSignup
-                    ? "Create your account and get ready to discover your year in health."
-                    : "Sign in to continue your journey and uncover your health story."}
+                    ? "Create your account and get ready to discover your year in healthcare."
+                    : "Sign in to continue your journey and uncover your healthcare story."}
                 </p>
 
               </motion.div>
