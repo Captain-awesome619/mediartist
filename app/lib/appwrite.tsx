@@ -137,8 +137,8 @@ export async function getCurrentUser() {
  export function signInWithGoogle() {
   accountt.createOAuth2Session({
     provider: OAuthProvider.Google,
-    success: "https://mediawrapped.netlify.app/oauth",
-    failure: "https://mediawrapped.netlify.app/",
+    success: "https://mediartist.onrender.com/oauth",
+    failure: "https://mediartist.onrender.com/",
   });
 }
 
