@@ -133,6 +133,9 @@ const handleStepOneNext = (data: WrapProfileData) => {
               your 2026 unforgettable.
             </p>
           </motion.div>
+
+
+          
         </div>
 
         {/* SCROLL INDICATOR */}
@@ -140,7 +143,7 @@ const handleStepOneNext = (data: WrapProfileData) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="relative z-10 flex flex-col items-center gap-3 pb-2"
+          className="relative z-10 flex flex-col items-center gap-3 lg:pb-2 pb-15"
         >
           <motion.div
             animate={{ y: [0, 9, 0] }}
