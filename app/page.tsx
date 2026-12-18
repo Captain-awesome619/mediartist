@@ -196,7 +196,7 @@ const navigate = useRouter()
 
               <div>
                 <h1 className="text-xl font-extrabold tracking-tight">
-                  MedWrapped<span className="text-[#A8E7C9]">.</span>
+                  DocWrapped<span className="text-[#A8E7C9]">.</span>
                 </h1>
                 <p className="text-[10px] uppercase tracking-[3px] text-white/50 font-semibold">
                   Your year in healthcare
@@ -549,7 +549,7 @@ Let's turn your year in medicine into a story worth remembering.
             <div className="flex items-center gap-4 my-7">
               <div className="flex-1 h-px bg-[#EAEFEB]" />
               <span className="text-[10px] uppercase tracking-[2px] text-[#A4AEA7] font-semibold">
-                Or continue with
+                OR
               </span>
               <div className="flex-1 h-px bg-[#EAEFEB]" />
             </div>
