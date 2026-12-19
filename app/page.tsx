@@ -169,7 +169,7 @@ const navigate = useRouter()
 
   return (
     <main
-      className={`${jakarta.className} min-h-screen bg-[#F7F9F5] text-[#183D35] selection:bg-[#B9E9D5] selection:text-[#183D35]`}
+      className={`${jakarta.className} min-h-screen bg-purple-100 text-[#183D35] selection:bg-[#B9E9D5] selection:text-[#183D35]`}
     >
       <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10">
 
@@ -190,12 +190,12 @@ const navigate = useRouter()
             {/* Logo */}
 
             <div className="relative z-10 flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#B9E9D5] flex items-center justify-center text-[#174E43]">
+              <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-[#174E43]">
                 <FiActivity size={24} />
               </div>
 
-              <div>
-                <h1 className="text-xl font-extrabold tracking-tight">
+              <div className="flex flex-col  gap-1">
+                <h1 className="text-xl font-extrabold tracking-tight ">
                   DocWrapped<span className="text-[#A8E7C9]">.</span>
                 </h1>
                 <p className="text-[10px] uppercase tracking-[3px] text-white/50 font-semibold">
@@ -208,10 +208,10 @@ const navigate = useRouter()
 
             <div className="relative z-10 max-w-112.5">
 
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2 mb-8">
+              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2 mt-1 mb-8">
                 <span className="w-2 h-2 rounded-full bg-[#A8E7C9] animate-pulse" />
-                <span className="text-xs font-medium text-white/80">
-                  Your personal healthcare recap
+                <span className="text-xs font-medium text-purple-100">
+                  DiaryofaNaijaMedic
                 </span>
               </div>
 
@@ -292,7 +292,7 @@ Let's turn your year in medicine into a story worth remembering.
 
           {/* RIGHT SIDE - AUTHENTICATION */}
 
-          <section className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14 xl:px-20">
+          <section className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14 xl:px-20 bg-purple-100">
 
             {/* Mobile logo */}
 
@@ -303,7 +303,7 @@ Let's turn your year in medicine into a story worth remembering.
 
               <div>
                 <h1 className="text-xl font-extrabold tracking-tight">
-                  MedWrapped<span className="text-[#299B79]">.</span>
+                  DocWrapped<span className="text-[#299B79]">.</span>
                 </h1>
                 <p className="text-[10px] uppercase tracking-[3px] text-[#8C9A91] font-semibold">
                   Your year in healthcare
@@ -321,6 +321,7 @@ Let's turn your year in medicine into a story worth remembering.
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
+              
               >
 
                 <div className="inline-flex items-center gap-2 bg-[#EAF6EF] text-[#299B79] px-3 py-1.5 rounded-full text-[11px] font-bold mb-5">
@@ -570,7 +571,7 @@ Let's turn your year in medicine into a story worth remembering.
             <p className="text-center text-xs text-[#96A198] mt-8">
               {isSignup
                 ? "Already have an account?"
-                : "New to MedWrapped?"}
+                : "New to DocWrapped?"}
 
               <button
                 type="button"

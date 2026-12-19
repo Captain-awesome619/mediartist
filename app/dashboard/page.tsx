@@ -12,8 +12,8 @@ import { useRouter } from "next/navigation";
 import { GiStethoscope } from "react-icons/gi";
 import { LuSparkles } from "react-icons/lu";
 import { useState } from "react";
-import WrapStepperModal, { WrapProfileData } from '../components/Modals';
-
+import WrapStepperModal, { WrapProfileData,WrapSubmissionData } from '../components/Modals';
+import { surveySections } from "../components/data";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,7 +34,13 @@ const handleStart = () => setIsModalOpen(true);
 
 const handleStepOneNext = (data: WrapProfileData) => {
   sessionStorage.setItem("medwrapped-profile", JSON.stringify(data));
+  // Keep modal open so Step 2 stays visible
+};
+
+const handleSubmit = (data: WrapSubmissionData) => {
+  sessionStorage.setItem("medwrapped-submission", JSON.stringify(data));
   setIsModalOpen(false);
+  // router.push("/your-wrapped-route"); // optional next step
 };
 
 
@@ -78,13 +84,13 @@ const handleStepOneNext = (data: WrapProfileData) => {
           </div>
 
           <div className="hidden sm:flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2">
-            <span className="w-2 h-2 rounded-full bg-[#A8E7C9] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-purple-100 animate-pulse" />
             <span className="text-[10px] tracking-widest font-bold text-white/70">
               YOUR 2026 WRAPPED
             </span>
           </div>
 
-          <div className="sm:hidden flex items-center gap-2 text-[#A8E7C9]">
+          <div className="sm:hidden flex items-center gap-2 text-purple-10">
             <FiHeart size={19} />
           </div>
         </nav>
@@ -152,26 +158,26 @@ const handleStepOneNext = (data: WrapProfileData) => {
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            className="w-11 h-11 rounded-full border border-white/25 flex items-center justify-center text-[#A8E7C9]"
+            className="w-11 h-11 rounded-full border border-purple-100 flex items-center justify-center text-purple-100"
           >
             <FiArrowDown size={21} />
           </motion.div>
 
-          <span className="text-[9px] sm:text-[10px] tracking-[3px] font-bold text-white/45">
+          <span className="text-[9px] sm:text-[10px] tracking-[3px] font-bold text-purple-100">
             SCROLL TO EXPLORE
           </span>
         </motion.div>
       </section>
 
       {/* START WRAPPED SECTION */}
-      <section className="relative z-20 min-h-screen bg-[#F7F9F5] rounded-t-[2rem] sm:rounded-t-[3rem] shadow-[0_-25px_80px_rgba(0,0,0,0.12)] flex items-center px-6 sm:px-10 lg:px-20 py-24 sm:py-32">
+      <section className="relative z-20 min-h-screen bg-purple-100 rounded-t-4xl sm:rounded-t-[3rem] shadow-[0_-25px_80px_rgba(0,0,0,0.12)] flex items-center px-6 sm:px-10 lg:px-20 py-24 sm:py-32">
         {/* Decorative background */}
 
         <div className="absolute top-0 right-0 w-80 h-80 bg-[#B9E9D5]/20 rounded-full blur-[100px] pointer-events-none" />
 
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#A8E7C9]/15 rounded-full blur-[100px] pointer-events-none" />
 
-        <div className="relative z-10 max-w-6xl mx-auto w-full">
+        <div className="relative z-10 max-w-6xl mx-auto w-full ">
           {/* Small label */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -211,7 +217,7 @@ const handleStepOneNext = (data: WrapProfileData) => {
                 </span>
               </h2>
 
-              <p className="mt-7 text-sm sm:text-base text-[#84938A] leading-8 max-w-lg">
+              <p className="mt-7 text-sm sm:text-base text-black leading-8 max-w-lg">
                 You've spent the year making a difference.
                 Now it's time to see the bigger picture.
 
@@ -248,7 +254,7 @@ const handleStepOneNext = (data: WrapProfileData) => {
                 </div>
               </button>
 
-              <p className="text-[10px] text-[#A0AAA3] mt-5 text-center">
+              <p className="text-[10px] text-black mt-5 text-center">
                 YOUR YEAR. YOUR MOMENTS. YOUR STORY.
               </p>
             </motion.div>
@@ -259,21 +265,22 @@ const handleStepOneNext = (data: WrapProfileData) => {
             <div className="flex items-center gap-2 text-[#89968D]">
               <FiHeart className="text-[#299B79]" size={15} />
 
-              <span className="text-xs font-medium">
+              <span className="text-xs text-black font-medium">
                 Made for the people who care.
               </span>
             </div>
 
-            <p className="text-[10px] tracking-widest text-[#A4AEA7] font-bold uppercase">
-              MedWrapped © 2026
+            <p className="text-[10px] tracking-widest text-black font-bold ">
+              DiaryofaNaijaMedic © 2026
             </p>
           </div>
         </div>
       </section>
-      <WrapStepperModal
+     <WrapStepperModal
   isOpen={isModalOpen}
   onClose={() => setIsModalOpen(false)}
   onNext={handleStepOneNext}
+  onSubmit={handleSubmit}
 />
     </main>
   );
