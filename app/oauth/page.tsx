@@ -24,7 +24,6 @@ export default function OAuthPage() {
         router.replace("/?error=google-session");
         return;
       }
-
       try {
         const user = await getOrCreateGoogleUser(currentAccount);
         setUser(user);
