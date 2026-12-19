@@ -7,6 +7,8 @@ import { Client, Account, Databases, Storage, ID, Avatars, AppwriteException,Que
         projectId:process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID as string,
         databaseId:process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID as string,
         userCollectionId:process.env.NEXT_PUBLIC_APPWRITE_USERID as string,  
+        detailsCollectionId:process.env.NEXT_PUBLIC_APPWRITE_DETAILS as string,
+        feedbackCollectionId:process.env.NEXT_PUBLIC_APPWRITE_FEEDBACK as string,
       };
       const client = new Client();
 client
