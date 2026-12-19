@@ -134,53 +134,42 @@ export async function getCurrentUser() {
   }
 }
 
- export function signInWithGoogle() {
+// app/lib/appwrite.ts
+export function signInWithGoogle() {
   accountt.createOAuth2Session({
     provider: OAuthProvider.Google,
-    success: "https://mediartist.onrender.com/oauth",
-    failure: "https://mediartist.onrender.com/",
+    success: `${window.location.origin}/oauth`,
+    failure: `${window.location.origin}/?error=google-cancelled`,
   });
 }
 
+export async function getOrCreateGoogleUser(currentAccount?: any) {
+  const account = currentAccount ?? (await getAccount());
 
-export async function getOrCreateGoogleUser() {
-  try {
-    const currentAccount = await getAccount();
-
-    if (!currentAccount) {
-      throw new Error("No authenticated account found");
-    }
-
-    // Check if user already exists
-    const existingUser = await databases.listDocuments({
-      databaseId: appwriteConfig.databaseId,
-      collectionId: appwriteConfig.userCollectionId,
-      queries: [
-        Query.equal("accountid", currentAccount.$id),
-        Query.limit(1),
-      ],
-    });
-
-    if (existingUser.documents.length > 0) {
-      return existingUser.documents[0];
-    }
-
-    // Create database document for new Google user
-    const newUser = await databases.createDocument({
-      databaseId: appwriteConfig.databaseId,
-      collectionId: appwriteConfig.userCollectionId,
-      documentId: ID.unique(),
-      data: {
-        accountid: currentAccount.$id,
-        email: currentAccount.email,
-        name: currentAccount.name,
-      },
-    });
-
-    return newUser;
-
-  } catch (error) {
-    console.error("Google user creation error:", error);
-    return null;
+  if (!account) {
+    throw new Error("No authenticated account found");
   }
+
+  // 1. Check by accountid
+  const existingById = await databases.listDocuments({
+    databaseId: appwriteConfig.databaseId,
+    collectionId: appwriteConfig.userCollectionId,
+    queries: [Query.equal("accountid", account.$id), Query.limit(1)],
+  });
+
+  if (existingById.documents.length > 0) {
+    return existingById.documents[0];
+  }
+
+  // 2. Create database document for new Google user
+  return await databases.createDocument({
+    databaseId: appwriteConfig.databaseId,
+    collectionId: appwriteConfig.userCollectionId,
+    documentId: ID.unique(),
+    data: {
+      accountid: account.$id,
+      email: account.email,
+      name: account.name || account.email.split("@")[0],
+    },
+  });
 }

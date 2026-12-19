@@ -1,42 +1,38 @@
+// app/oauth/page.tsx
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import {
-  accountt,
-  getOrCreateGoogleUser,
-} from "../lib/appwrite";
-
+import { accountt, getOrCreateGoogleUser } from "../lib/appwrite";
 import { useGlobalContext } from "../context/globalprovider";
 
 export default function OAuthPage() {
   const router = useRouter();
-
   const { setUser, setIsLogged } = useGlobalContext();
+  const ranRef = useRef(false);
 
   useEffect(() => {
+    if (ranRef.current) return;
+    ranRef.current = true;
+
     const handleOAuth = async () => {
+      let currentAccount;
       try {
-        // Confirm Appwrite authentication
-        await accountt.get();
+        currentAccount = await accountt.get();
+      } catch (error: any) {
+        console.error("OAuth session check failed:", error?.code, error?.message);
+        router.replace("/?error=google-session");
+        return;
+      }
 
-        // Retrieve or create database user
-        const user = await getOrCreateGoogleUser();
-
-        if (!user) {
-          throw new Error("Unable to retrieve or create user");
-        }
-
-        // Update global context
+      try {
+        const user = await getOrCreateGoogleUser(currentAccount);
         setUser(user);
         setIsLogged(true);
-
-        // Navigate to dashboard
         router.replace("/dashboard");
-
-      } catch (error) {
-        console.error("Google authentication error:", error);
-        router.replace("/?error=google-auth");
+      } catch (error: any) {
+        console.error("Google user creation failed:", error?.code, error?.message);
+        router.replace(`/?error=google-profile&code=${error?.code ?? "unknown"}`);
       }
     };
 
@@ -45,9 +41,7 @@ export default function OAuthPage() {
 
   return (
     <div className="min-h-screen bg-[#080B09] flex items-center justify-center">
-      <p className="text-white">
-        Completing Google sign-in...
-      </p>
+      <p className="text-white">Completing Google sign-in...</p>
     </div>
   );
 }
