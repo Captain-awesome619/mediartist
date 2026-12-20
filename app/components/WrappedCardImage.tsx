@@ -280,7 +280,7 @@ export default function WrappedCardImage({ details, responses }: Props) {
 
   return (
     <div className="space-y-4">
-          {console.log(details)}
+         
       <canvas ref={canvasRef} className="hidden" />
 
       {imageUrl ? (
