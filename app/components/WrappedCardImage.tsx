@@ -59,7 +59,7 @@ export default function WrappedCardImage({ details, responses }: Props) {
 
   const isAnonymous = Boolean(details?.annoynimty);
   const profession = details?.profession?.trim() || "Healthcare Professional";
-  const initials = details?.initials?.trim().toUpperCase() || "";
+  const initials = details?.intials?.trim().toUpperCase() || "";
   const location = [details?.city?.trim(), details?.state?.trim()]
     .filter(Boolean)
     .join(", ");
@@ -280,6 +280,7 @@ export default function WrappedCardImage({ details, responses }: Props) {
 
   return (
     <div className="space-y-4">
+          {console.log(details)}
       <canvas ref={canvasRef} className="hidden" />
 
       {imageUrl ? (

@@ -117,6 +117,7 @@ export default function Dashboard() {
     <main
       className={`${jakarta.className} ${playfair.variable} bg-[#F7F9F5] text-[#183D35] overflow-x-clip`}
     >
+      
       {/* HERO SECTION */}
       <section className="sticky top-0 z-0 h-screen min-h-162.5 flex flex-col justify-between overflow-hidden bg-[#174E43] text-white px-6 sm:px-10 lg:px-20 py-8 sm:py-10">
         {/* Background decorations */}
@@ -249,6 +250,7 @@ export default function Dashboard() {
             </div>
           ) : hasFeedback ? (
             <div className="max-w-2xl mx-auto ">
+            
               <WrappedCardImage details={detailsDoc} responses={responses} />
             </div>
           ) : (

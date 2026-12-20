@@ -268,7 +268,7 @@ export interface WrapDetailsDoc {
   city?: string;
   state?: string;
   gender?: string;
-  initials?: string;
+  intials?: string;
 }
 
 export interface WrapFeedbackDoc {
