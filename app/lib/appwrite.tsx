@@ -1,31 +1,64 @@
-import { Client, Account, Databases, Storage, ID, Avatars, AppwriteException,Query, OAuthProvider } from "appwrite";
+import {
+  Client,
+  Account,
+  Databases,
+  Storage,
+  ID,
+  Avatars,
+  AppwriteException,
+  Query,
+  OAuthProvider,
+} from "appwrite";
 
+export const appwriteConfig = {
+  endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT as string,
+  platform1: process.env.NEXT_PUBLIC_APPWRITE_PLATFORM1 as string,
+  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID as string,
+  databaseId: process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID as string,
+  userCollectionId: process.env.NEXT_PUBLIC_APPWRITE_USERID as string,
+  detailsCollectionId: process.env.NEXT_PUBLIC_APPWRITE_DETAILS as string,
+  feedbackCollectionId: process.env.NEXT_PUBLIC_APPWRITE_FEEDBACK as string,
+};
 
- export const appwriteConfig = {
-        endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT as string,
-        platform1:process.env.NEXT_PUBLIC_APPWRITE_PLATFORM1 as string,
-        projectId:process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID as string,
-        databaseId:process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID as string,
-        userCollectionId:process.env.NEXT_PUBLIC_APPWRITE_USERID as string,  
-        detailsCollectionId:process.env.NEXT_PUBLIC_APPWRITE_DETAILS as string,
-        feedbackCollectionId:process.env.NEXT_PUBLIC_APPWRITE_FEEDBACK as string,
-      };
-      const client = new Client();
+const client = new Client();
 client
   .setEndpoint(appwriteConfig.endpoint)
-  .setProject(appwriteConfig.projectId)
- export const accountt = new Account(client);
-export const avatars = new Avatars(client);
- export const databases = new Databases(client);
- export const storage = new Storage(client);
+  .setProject(appwriteConfig.projectId);
 
- export async function createUser(
+export const accountt = new Account(client);
+export const avatars = new Avatars(client);
+export const databases = new Databases(client);
+export const storage = new Storage(client);
+
+export interface WrapDetailsInput {
+  userId: string; // $id of the document in userCollectionId
+  anonymous: boolean;
+  role: string;
+  city: string;
+  state: string;
+  gender: string;
+  initials: string;
+}
+
+export interface WrapFeedbackResponseItem {
+  questionId: string;
+  sectionId: string;
+  sectionTitle: string;
+  question: string;
+  answer: string;
+}
+
+export interface WrapFeedbackInput {
+  userId: string; // $id of the document in userCollectionId
+  responses: WrapFeedbackResponseItem[];
+}
+
+export async function createUser(
   email: string,
   password: string,
   name: string
 ) {
   try {
-    // 1. Create Appwrite account
     const newAccount = await accountt.create(
       ID.unique(),
       email,
@@ -37,13 +70,11 @@ export const avatars = new Avatars(client);
       throw new Error("Account creation failed");
     }
 
-    // 2. Automatically log the user in
     await accountt.createEmailPasswordSession({
       email,
       password,
     });
 
-    // 3. Create user document in database
     const newUser = await databases.createDocument(
       appwriteConfig.databaseId,
       appwriteConfig.userCollectionId,
@@ -67,52 +98,34 @@ export const avatars = new Avatars(client);
   }
 }
 
-
-
 export async function signIn(email: string, password: string) {
   try {
-    // 1. Check if a session already exists
     try {
-      await accountt.get(); // will succeed if logged in
-
-      // If we reach here → session exists → delete it
+      await accountt.get();
       await accountt.deleteSession("current");
     } catch {
-      // No active session → ignore
+      // No active session
     }
 
-    // 2. Create new session
     await accountt.createEmailPasswordSession({ email, password });
-
-    // 3. Get user
-    const user = await accountt.get();
-
-    
-
-    return user;
-
+    return await accountt.get();
   } catch (error) {
     console.error(error);
     throw new Error("Invalid email or password");
   }
 }
 
-
-
-  export async function getAccount() {
-    try {
-      const currentAccount = await accountt.get();
-  
-      return currentAccount;
-    } catch (error) {
-    console.log(error)
-    }
+export async function getAccount() {
+  try {
+    return await accountt.get();
+  } catch (error) {
+    console.log(error);
   }
+}
 
 export async function getCurrentUser() {
   try {
     const currentAccount = await getAccount();
-
     if (!currentAccount) return null;
 
     const currentUser = await databases.listDocuments({
@@ -129,14 +142,12 @@ export async function getCurrentUser() {
     }
 
     return currentUser.documents[0];
-
   } catch (error) {
     console.error("Get current user error:", error);
     return null;
   }
 }
 
-// app/lib/appwrite.ts
 export function signInWithGoogle() {
   accountt.createOAuth2Session({
     provider: OAuthProvider.Google,
@@ -152,7 +163,6 @@ export async function getOrCreateGoogleUser(currentAccount?: any) {
     throw new Error("No authenticated account found");
   }
 
-  // 1. Check by accountid
   const existingById = await databases.listDocuments({
     databaseId: appwriteConfig.databaseId,
     collectionId: appwriteConfig.userCollectionId,
@@ -163,7 +173,6 @@ export async function getOrCreateGoogleUser(currentAccount?: any) {
     return existingById.documents[0];
   }
 
-  // 2. Create database document for new Google user
   return await databases.createDocument({
     databaseId: appwriteConfig.databaseId,
     collectionId: appwriteConfig.userCollectionId,
@@ -174,4 +183,117 @@ export async function getOrCreateGoogleUser(currentAccount?: any) {
       name: account.name || account.email.split("@")[0],
     },
   });
+}
+
+// 1-to-1 upsert into `details` collection
+// 1-to-1 upsert into `details` collection
+export async function upsertWrapDetails(input: WrapDetailsInput) {
+  const data = {
+    users: input.userId,
+    anonymity: Boolean(input.anonymous),
+    profession: input.role,
+    city: input.city,
+    state: input.state,
+    gender: input.gender,
+    intials: input.anonymous ? "" : input.initials,
+  };
+
+  const existing = await databases.listDocuments(
+    appwriteConfig.databaseId,
+    appwriteConfig.detailsCollectionId,
+    [Query.equal("users", input.userId), Query.limit(1)]
+  );
+
+  if (existing.documents.length > 0) {
+    return databases.updateDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.detailsCollectionId,
+      existing.documents[0].$id,
+      data
+    );
+  }
+
+  return databases.createDocument(
+    appwriteConfig.databaseId,
+    appwriteConfig.detailsCollectionId,
+    ID.unique(),
+    data
+  );
+}
+
+// 1-to-1 upsert into `feedback` collection (`responses` stored as stringified JSON)
+export async function upsertWrapFeedback(input: WrapFeedbackInput) {
+  const data = {
+    users: input.userId,
+    responses: JSON.stringify(input.responses),
+  };
+
+  const existing = await databases.listDocuments(
+    appwriteConfig.databaseId,
+    appwriteConfig.feedbackCollectionId,
+    [Query.equal("users", input.userId), Query.limit(1)]
+  );
+
+  if (existing.documents.length > 0) {
+    return databases.updateDocument(
+      appwriteConfig.databaseId,
+      appwriteConfig.feedbackCollectionId,
+      existing.documents[0].$id,
+      data
+    );
+  }
+
+  return databases.createDocument(
+    appwriteConfig.databaseId,
+    appwriteConfig.feedbackCollectionId,
+    ID.unique(),
+    data
+  );
+}
+
+export function parseWrapResponses(raw: unknown): WrapFeedbackResponseItem[] {
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as WrapFeedbackResponseItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface WrapDetailsDoc {
+  $id: string;
+  annoynimty?: boolean;
+  profession?: string;
+  city?: string;
+  state?: string;
+  gender?: string;
+  initials?: string;
+}
+
+export interface WrapFeedbackDoc {
+  $id: string;
+  responses?: string;
+}
+
+export async function getWrapDetailsByUser(
+  userId: string
+): Promise<WrapDetailsDoc | null> {
+  const res = await databases.listDocuments(
+    appwriteConfig.databaseId,
+    appwriteConfig.detailsCollectionId,
+    [Query.equal("users", userId), Query.limit(1)]
+  );
+  return (res.documents[0] as unknown as WrapDetailsDoc) ?? null;
+}
+
+export async function getWrapFeedbackByUser(
+  userId: string
+): Promise<WrapFeedbackDoc | null> {
+  const res = await databases.listDocuments(
+    appwriteConfig.databaseId,
+    appwriteConfig.feedbackCollectionId,
+    [Query.equal("users", userId), Query.limit(1)]
+  );
+  return (res.documents[0] as unknown as WrapFeedbackDoc) ?? null;
 }
