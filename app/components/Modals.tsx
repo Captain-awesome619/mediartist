@@ -59,7 +59,7 @@ const KEYS = {
 } as const;
 
 const QUESTION_COUNT = 7;
-const MAX_ANSWER_LENGTH = 30;
+const MAX_ANSWER_LENGTH = 20;
 const EMPTY_PROFILE: WrapProfileData = {
   anonymous: false,
   role: "",
