@@ -1,10 +1,24 @@
-// app/oauth/page.tsx
 "use client";
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { accountt, getOrCreateGoogleUser } from "../lib/appwrite";
 import { useGlobalContext } from "../context/globalprovider";
+
+async function getAccountWithRetry(retries = 2, delayMs = 300) {
+  let lastError: any;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      return await accountt.get();
+    } catch (err) {
+      lastError = err;
+      if (i < retries) {
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
+    }
+  }
+  throw lastError;
+}
 
 export default function OAuthPage() {
   const router = useRouter();
@@ -18,12 +32,13 @@ export default function OAuthPage() {
     const handleOAuth = async () => {
       let currentAccount;
       try {
-        currentAccount = await accountt.get();
+        currentAccount = await getAccountWithRetry();
       } catch (error: any) {
         console.error("OAuth session check failed:", error?.code, error?.message);
-        router.replace("/?error=google-session");
+        router.replace(`/?error=google-session&code=${error?.code ?? "unknown"}`);
         return;
       }
+
       try {
         const user = await getOrCreateGoogleUser(currentAccount);
         setUser(user);

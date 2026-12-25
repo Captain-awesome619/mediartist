@@ -149,10 +149,11 @@ export async function getCurrentUser() {
 }
 
 export function signInWithGoogle() {
-  accountt.createOAuth2Session({
+  const origin = window.location.origin;
+  return accountt.createOAuth2Session({
     provider: OAuthProvider.Google,
-    success: `${window.location.origin}/oauth`,
-    failure: `${window.location.origin}/?error=google-cancelled`,
+    success: `${origin}/oauth`,
+    failure: `${origin}/?error=google-cancelled`,
   });
 }
 
