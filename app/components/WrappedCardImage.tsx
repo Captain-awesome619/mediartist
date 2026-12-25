@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FiDownload } from "react-icons/fi";
-import type { WrapDetailsDoc, WrapFeedbackResponseItem } from "../lib/appwrite";
+import { TailSpin } from "react-loader-spinner";
+import {
+  updateShareablePermission,
+  type WrapDetailsDoc,
+  type WrapFeedbackResponseItem,
+} from "../lib/appwrite";
 
 interface Props {
   details: WrapDetailsDoc | null;
@@ -208,6 +213,9 @@ export default function WrappedCardImage({ details, responses }: Props) {
   const [imageUrl, setImageUrl] = useState<string>("");
   const [rendering, setRendering] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [shareable, setShareable] = useState(Boolean(details?.shareable));
+  const [updatingShareable, setUpdatingShareable] = useState(false);
+  const [shareableError, setShareableError] = useState<string | null>(null);
 
   const isAnonymous = Boolean(details?.annoynimty);
   const profession = details?.profession?.trim() || "Healthcare Professional";
@@ -216,6 +224,10 @@ export default function WrappedCardImage({ details, responses }: Props) {
     .filter(Boolean)
     .join(", ");
   const bgSrc = resolveBackgroundSrc(details?.gender);
+
+  useEffect(() => {
+    setShareable(Boolean(details?.shareable));
+  }, [details?.$id, details?.shareable]);
 
   useEffect(() => {
     return () => {
@@ -589,6 +601,29 @@ export default function WrappedCardImage({ details, responses }: Props) {
     }
   };
 
+  const handleShareableCheckbox = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    if (!details?.$id) return;
+
+    const checked = e.target.checked;
+    const previous = shareable;
+
+    setShareableError(null);
+    setShareable(checked);
+    setUpdatingShareable(true);
+
+    try {
+      await updateShareablePermission(details.$id, checked);
+    } catch (err) {
+      console.error("Shareable toggle failed:", err);
+      setShareable(previous);
+      setShareableError("Couldn't save sharing preference. Please try again.");
+    } finally {
+      setUpdatingShareable(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <canvas ref={canvasRef} className="hidden" />
@@ -607,17 +642,46 @@ export default function WrappedCardImage({ details, responses }: Props) {
         </div>
       )}
 
-      <div className="flex items-center justify-end max-w-xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-xl mx-auto rounded-2xl border border-[#E7ECE8] bg-[#F7F9F7] px-4 py-3">
+        <label className="inline-flex items-center gap-3 text-xs font-semibold text-[#183D35] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={shareable}
+            disabled={updatingShareable || !details?.$id}
+            onChange={handleShareableCheckbox}
+            className="h-4 w-4 rounded border-[#B7C7BE] accent-[#174E43] disabled:opacity-50 cursor-pointer"
+          />
+          <span>Allow DocWrapped to share my card</span>
+          {updatingShareable && (
+            <span className="inline-flex items-center gap-1.5 text-[#299B79]">
+              <TailSpin
+                visible={true}
+                height="16"
+                width="16"
+                color="#174E43"
+                ariaLabel="updating-shareable"
+              />
+              <span>Saving...</span>
+            </span>
+          )}
+        </label>
+
         <button
           type="button"
           onClick={handleDownload}
           disabled={!imageUrl || rendering || downloading}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#174E43] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#216B59] disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174E43] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#216B59] disabled:opacity-50 cursor-pointer shrink-0"
         >
           <FiDownload size={15} />
           {downloading ? "Preparing..." : "Download PNG"}
         </button>
       </div>
+
+      {shareableError && (
+        <p className="max-w-xl mx-auto text-xs font-medium text-red-600">
+          {shareableError}
+        </p>
+      )}
     </div>
   );
 }

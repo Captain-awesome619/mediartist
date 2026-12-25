@@ -6,7 +6,8 @@ import {
   FiActivity,
   FiArrowDown,
   FiArrowUpRight,
-  FiHeart,
+  FiLogOut,
+  FiHeart
 } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { GiStethoscope } from "react-icons/gi";
@@ -19,6 +20,7 @@ import WrapStepperModal, {
 } from "../components/Modals";
 import WrappedCardImage from "../components/WrappedCardImage";
 import {
+  accountt,
   getCurrentUser,
   getWrapDetailsByUser,
   getWrapFeedbackByUser,
@@ -40,10 +42,12 @@ const playfair = Playfair_Display({
 
 export default function Dashboard() {
   const router = useRouter();
-  const { user, loading: authLoading } = useGlobalContext();
+  const { user, loading: authLoading, setUser, setIsLogged } =
+    useGlobalContext();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCheckingWrapped, setIsCheckingWrapped] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [detailsDoc, setDetailsDoc] = useState<WrapDetailsDoc | null>(null);
   const [responses, setResponses] = useState<WrapFeedbackResponseItem[]>([]);
   const [hasFeedback, setHasFeedback] = useState(false);
@@ -113,11 +117,28 @@ export default function Dashboard() {
     await loadUserWrapped();
   };
 
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await accountt.deleteSession("current");
+    } catch (err: any) {
+      if (err?.code !== 401) {
+        console.error("Logout session error:", err);
+      }
+    } finally {
+      setUser(null);
+      setIsLogged(false);
+      sessionStorage.removeItem("medwrapped-profile");
+      sessionStorage.removeItem("medwrapped-submission");
+      router.replace("/");
+    }
+  };
+
   return (
     <main
       className={`${jakarta.className} ${playfair.variable} bg-[#F7F9F5] text-[#183D35] overflow-x-clip`}
     >
-      
       {/* HERO SECTION */}
       <section className="sticky top-0 z-0 h-screen min-h-162.5 flex flex-col justify-between overflow-hidden bg-[#174E43] text-white px-6 sm:px-10 lg:px-20 py-8 sm:py-10">
         {/* Background decorations */}
@@ -131,7 +152,7 @@ export default function Dashboard() {
         </div>
 
         {/* NAVIGATION */}
-        <nav className="relative z-10 flex items-center justify-between">
+        <nav className="relative z-10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#B9E9D5] flex items-center justify-center text-[#174E43]">
               <FiActivity size={23} />
@@ -146,15 +167,26 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2">
-            <span className="w-2 h-2 rounded-full bg-purple-100 animate-pulse" />
-            <span className="text-[10px] tracking-widest font-bold text-white/70">
-              YOUR 2026 WRAPPED
-            </span>
-          </div>
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="hidden sm:flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2">
+              <span className="w-2 h-2 rounded-full bg-purple-100 animate-pulse" />
+              <span className="text-[10px] tracking-widest font-bold text-white/70">
+                YOUR 2026 WRAPPED
+              </span>
+            </div>
 
-          <div className="sm:hidden flex items-center gap-2 text-purple-10">
-            <FiHeart size={19} />
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              aria-label="Log out"
+              className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-[#B9E9D5] border border-white/15 hover:border-[#B9E9D5] px-3.5 sm:px-4 py-2 text-[10px] sm:text-xs font-bold tracking-wider uppercase text-white hover:text-[#174E43] transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              <FiLogOut size={14} />
+              <span className="hidden sm:inline">
+                {isLoggingOut ? "Logging out..." : "Log out"}
+              </span>
+            </button>
           </div>
         </nav>
 
@@ -250,7 +282,6 @@ export default function Dashboard() {
             </div>
           ) : hasFeedback ? (
             <div className="max-w-2xl mx-auto ">
-            
               <WrappedCardImage details={detailsDoc} responses={responses} />
             </div>
           ) : (

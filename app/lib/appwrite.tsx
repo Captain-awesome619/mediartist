@@ -270,6 +270,7 @@ export interface WrapDetailsDoc {
   state?: string;
   gender?: string;
   intials?: string;
+  shareable?: boolean;
 }
 
 export interface WrapFeedbackDoc {
@@ -297,4 +298,24 @@ export async function getWrapFeedbackByUser(
     [Query.equal("users", userId), Query.limit(1)]
   );
   return (res.documents[0] as unknown as WrapFeedbackDoc) ?? null;
+}
+
+
+
+export async function updateShareablePermission(
+  detailsDocId: string,
+  shareable = true
+): Promise<WrapDetailsDoc> {
+  if (!detailsDocId) {
+    throw new Error("Missing details document ID.");
+  }
+
+  const updated = await databases.updateDocument(
+    appwriteConfig.databaseId,
+    appwriteConfig.detailsCollectionId,
+    detailsDocId,
+    { shareable: Boolean(shareable) }
+  );
+
+  return updated as unknown as WrapDetailsDoc;
 }
