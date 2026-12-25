@@ -90,6 +90,14 @@ function isMobileViewport(): boolean {
   );
 }
 
+function isIOSDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
 function measureGrid(
   ctx: CanvasRenderingContext2D,
   items: WrapFeedbackResponseItem[],
@@ -195,8 +203,11 @@ function measureGrid(
 
 export default function WrappedCardImage({ details, responses }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const blobRef = useRef<Blob | null>(null);
+  const objectUrlRef = useRef<string>("");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [rendering, setRendering] = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
   const isAnonymous = Boolean(details?.annoynimty);
   const profession = details?.profession?.trim() || "Healthcare Professional";
@@ -205,6 +216,15 @@ export default function WrappedCardImage({ details, responses }: Props) {
     .filter(Boolean)
     .join(", ");
   const bgSrc = resolveBackgroundSrc(details?.gender);
+
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current.startsWith("blob:")) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = "";
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -462,10 +482,25 @@ export default function WrappedCardImage({ details, responses }: Props) {
 
       ctx.restore();
 
-      if (!cancelled) {
-        setImageUrl(canvas.toDataURL("image/png"));
+      canvas.toBlob((blob) => {
+        if (cancelled) return;
+
+        if (blob) {
+          blobRef.current = blob;
+          const nextUrl = URL.createObjectURL(blob);
+          if (objectUrlRef.current.startsWith("blob:")) {
+            URL.revokeObjectURL(objectUrlRef.current);
+          }
+          objectUrlRef.current = nextUrl;
+          setImageUrl(nextUrl);
+        } else {
+          const fallbackUrl = canvas.toDataURL("image/png");
+          blobRef.current = null;
+          setImageUrl(fallbackUrl);
+        }
+
         setRendering(false);
-      }
+      }, "image/png");
     };
 
     renderCard();
@@ -474,17 +509,84 @@ export default function WrappedCardImage({ details, responses }: Props) {
     };
   }, [bgSrc, isAnonymous, profession, initials, location, responses]);
 
-  const handleDownload = () => {
-    if (!imageUrl) return;
-    const link = document.createElement("a");
-    link.href = imageUrl;
+  const getFilename = () => {
     const genderSlug = resolveBackgroundSrc(details?.gender).includes("female")
       ? "female"
       : "male";
-    link.download = isAnonymous
+    return isAnonymous
       ? `docwrapped-2026-${genderSlug}-anonymous.png`
       : `docwrapped-2026-${genderSlug}-${(initials || "medic").toLowerCase()}.png`;
-    link.click();
+  };
+
+  const handleDownload = async () => {
+    if (!blobRef.current && !imageUrl && !canvasRef.current) return;
+    setDownloading(true);
+
+    const filename = getFilename();
+    const ios = isIOSDevice();
+
+    try {
+      let blob = blobRef.current;
+      if (!blob && canvasRef.current) {
+        blob = await new Promise<Blob | null>((resolve) =>
+          canvasRef.current?.toBlob((b) => resolve(b), "image/png")
+        );
+        if (blob) {
+          blobRef.current = blob;
+        }
+      }
+
+      if (!blob) {
+        if (imageUrl) {
+          window.open(imageUrl, "_blank", "noopener,noreferrer");
+        }
+        return;
+      }
+
+      const file = new File([blob], filename, { type: "image/png" });
+
+      // Preserve user-gesture timing on iOS by invoking Web Share directly with pre-built Blob
+      if (
+        ios &&
+        typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" &&
+        navigator.canShare?.({ files: [file] })
+      ) {
+        await navigator.share({
+          files: [file],
+          title: "DocWrapped 2026",
+        });
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      if (ios) {
+        window.open(objectUrl, "_blank", "noopener,noreferrer");
+      }
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.error("Download failed:", err);
+        const fallbackUrl =
+          objectUrlRef.current ||
+          imageUrl ||
+          canvasRef.current?.toDataURL("image/png") ||
+          "";
+        if (fallbackUrl) {
+          window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+        }
+      }
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -509,11 +611,11 @@ export default function WrappedCardImage({ details, responses }: Props) {
         <button
           type="button"
           onClick={handleDownload}
-          disabled={!imageUrl || rendering}
+          disabled={!imageUrl || rendering || downloading}
           className="inline-flex items-center gap-2 rounded-xl bg-[#174E43] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#216B59] disabled:opacity-50 cursor-pointer"
         >
           <FiDownload size={15} />
-          Download PNG
+          {downloading ? "Preparing..." : "Download PNG"}
         </button>
       </div>
     </div>
