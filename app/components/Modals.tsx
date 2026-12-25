@@ -70,14 +70,12 @@ const EMPTY_PROFILE: WrapProfileData = {
 };
 
 const roles = [
-  "Doctor",
-  "Nurse",
+  "Registrar",
+  "House officer",
   "Medical Student",
-  "Pharmacist",
-  "Dentist",
-  "Physiotherapist",
-  "Laboratory Scientist",
-  "Other",
+  "Senior reistrar",
+  "Consultant",
+  "Other"
 ];
 
 const inputClass =
