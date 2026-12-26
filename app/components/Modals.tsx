@@ -71,9 +71,10 @@ const EMPTY_PROFILE: WrapProfileData = {
 
 const roles = [
   "Registrar",
-  "House officer",
+  "Medical Officer",
+  "House Officer",
   "Medical Student",
-  "Senior reistrar",
+  "Senior Registrar",
   "Consultant",
   "Other"
 ];

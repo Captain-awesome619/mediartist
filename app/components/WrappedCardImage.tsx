@@ -651,7 +651,7 @@ export default function WrappedCardImage({ details, responses }: Props) {
             onChange={handleShareableCheckbox}
             className="h-4 w-4 rounded border-[#B7C7BE] accent-[#174E43] disabled:opacity-50 cursor-pointer"
           />
-          <span>Allow DocWrapped to share my card</span>
+          <span>Allow @Diaryofanaijamedic to share my card</span>
           {updatingShareable && (
             <span className="inline-flex items-center gap-1.5 text-[#299B79]">
               <TailSpin
