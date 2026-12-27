@@ -24,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <script async src="https://claritypulse.onrender.com/track.js" data-key="ingest_pZr9X6ZyfouulFQmgm9-RS0G"></script>
       <body className="min-h-full flex flex-col">
         <GlobalProvider>{children}</GlobalProvider>
       </body>
