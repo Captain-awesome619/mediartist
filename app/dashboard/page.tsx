@@ -7,7 +7,8 @@ import {
   FiArrowDown,
   FiArrowUpRight,
   FiLogOut,
-  FiHeart
+  FiHeart,
+  FiRotateCcw,
 } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { GiStethoscope } from "react-icons/gi";
@@ -25,6 +26,7 @@ import {
   getWrapDetailsByUser,
   getWrapFeedbackByUser,
   parseWrapResponses,
+  resetUserWrappedData,
   type WrapDetailsDoc,
   type WrapFeedbackResponseItem,
 } from "../lib/appwrite"; // adjust path if your appwrite file is elsewhere
@@ -48,6 +50,7 @@ export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCheckingWrapped, setIsCheckingWrapped] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const [detailsDoc, setDetailsDoc] = useState<WrapDetailsDoc | null>(null);
   const [responses, setResponses] = useState<WrapFeedbackResponseItem[]>([]);
   const [hasFeedback, setHasFeedback] = useState(false);
@@ -56,13 +59,17 @@ export default function Dashboard() {
     message: string;
   } | null>(null);
 
+  const resolveProfileDoc = useCallback(async () => {
+    if (user?.$id && (user.accountid || (user.email && !user.prefs))) {
+      return user;
+    }
+    return await getCurrentUser();
+  }, [user]);
+
   const loadUserWrapped = useCallback(async () => {
     setIsCheckingWrapped(true);
     try {
-      const profileDoc =
-        user?.$id && (user.accountid || (user.email && !user.prefs))
-          ? user
-          : await getCurrentUser();
+      const profileDoc = await resolveProfileDoc();
 
       if (!profileDoc?.$id) {
         setHasFeedback(false);
@@ -94,7 +101,7 @@ export default function Dashboard() {
     } finally {
       setIsCheckingWrapped(false);
     }
-  }, [user]);
+  }, [resolveProfileDoc]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -115,6 +122,47 @@ export default function Dashboard() {
       message: "Your 2026 Wrapped has been saved.",
     });
     await loadUserWrapped();
+  };
+
+  const handleResetWrapped = async () => {
+    if (isResetting) return;
+
+    const confirmed = window.confirm(
+      "Reset your 2026 Wrapped? This will permanently delete your saved details and feedback responses."
+    );
+    if (!confirmed) return;
+
+    setIsResetting(true);
+    setDashboardAlert(null);
+
+    try {
+      const profileDoc = await resolveProfileDoc();
+      if (!profileDoc?.$id) {
+        throw new Error("Could not identify your user profile.");
+      }
+
+      await resetUserWrappedData(profileDoc.$id);
+
+      sessionStorage.removeItem("medwrapped-profile");
+      sessionStorage.removeItem("medwrapped-submission");
+      setDetailsDoc(null);
+      setResponses([]);
+      setHasFeedback(false);
+      setDashboardAlert({
+        type: "success",
+        message:
+          "Your Wrapped details and feedback have been deleted. You can start fresh anytime.",
+      });
+    } catch (err: any) {
+      console.error("Failed to reset wrapped:", err);
+      setDashboardAlert({
+        type: "error",
+        message:
+          err?.message || "Could not reset your Wrapped data. Please try again.",
+      });
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -281,7 +329,39 @@ export default function Dashboard() {
               </p>
             </div>
           ) : hasFeedback ? (
-            <div className="max-w-2xl mx-auto ">
+            <div className="max-w-2xl mx-auto space-y-5">
+              <div className="max-w-xl mx-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DFD5F2] bg-white/80 px-4 py-3">
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[2px] text-[#5B21B6]">
+                    2026 Wrapped Ready
+                  </p>
+                  <p className="text-xs text-[#3E3354]">
+                    Want to start over with new answers?
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleResetWrapped}
+                  disabled={isResetting}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#174E43]/20 bg-[#F7F9F7] hover:bg-[#174E43] text-[#174E43] hover:text-white px-4 py-2.5 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {isResetting ? (
+                    <Oval
+                      height={14}
+                      width={14}
+                      color="currentColor"
+                      secondaryColor="#A8E7C9"
+                      strokeWidth={4}
+                      ariaLabel="Resetting wrapped"
+                    />
+                  ) : (
+                    <FiRotateCcw size={14} />
+                  )}
+                  <span>{isResetting ? "Resetting..." : "Reset Wrapped"}</span>
+                </button>
+              </div>
+
               <WrappedCardImage details={detailsDoc} responses={responses} />
             </div>
           ) : (

@@ -319,3 +319,43 @@ export async function updateShareablePermission(
 
   return updated as unknown as WrapDetailsDoc;
 }
+
+
+
+export async function resetUserWrappedData(userId: string): Promise<void> {
+  if (!userId) {
+    throw new Error("Missing user ID.");
+  }
+
+  const [detailsRes, feedbackRes] = await Promise.all([
+    databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.detailsCollectionId,
+      [Query.equal("users", userId), Query.limit(25)]
+    ),
+    databases.listDocuments(
+      appwriteConfig.databaseId,
+      appwriteConfig.feedbackCollectionId,
+      [Query.equal("users", userId), Query.limit(25)]
+    ),
+  ]);
+
+  const deletions = [
+    ...detailsRes.documents.map((doc) =>
+      databases.deleteDocument(
+        appwriteConfig.databaseId,
+        appwriteConfig.detailsCollectionId,
+        doc.$id
+      )
+    ),
+    ...feedbackRes.documents.map((doc) =>
+      databases.deleteDocument(
+        appwriteConfig.databaseId,
+        appwriteConfig.feedbackCollectionId,
+        doc.$id
+      )
+    ),
+  ];
+
+  await Promise.all(deletions);
+}
